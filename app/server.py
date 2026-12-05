@@ -71,8 +71,22 @@ def initialize():
         db.execute("CREATE INDEX IF NOT EXISTS sprites_canvas ON sprites(canvas_id)")
 
 
+def load_pipeline():
+    print("Loading RD Flow 64…", flush=True)
+    from rdflow import Pipeline
+
+    pipe = Pipeline.load(cache_dir=str(ROOT / "models"))
+    print(f"RD Flow 64 ready: {pipe.placement}", flush=True)
+    return pipe
+
+
 def generate():
-    pipe = None
+    try:
+        pipe = load_pipeline()
+    except Exception:
+        traceback.print_exc()
+        pipe = None
+
     while True:
         wake_worker.clear()
         with database() as db:
@@ -84,9 +98,7 @@ def generate():
             continue
         try:
             if pipe is None:
-                from rdflow import Pipeline
-                pipe = Pipeline.load(cache_dir=str(ROOT / "models"))
-                print(f"RD Flow 64 ready: {pipe.placement}", flush=True)
+                pipe = load_pipeline()
             with database() as db:
                 result = db.execute("UPDATE sprites SET status='drawing' WHERE id=?", (job["id"],))
                 if not result.rowcount:
@@ -360,6 +372,6 @@ def sprite_image(sprite_id):
 if __name__ == "__main__":
     initialize()
     server = create_server(app, host="127.0.0.1", port=int(os.environ.get("PORT", "0")))
-    threading.Thread(target=generate, daemon=True, name="rdflow").start()
     print(f"http://127.0.0.1:{server.effective_port}", flush=True)
+    threading.Thread(target=generate, daemon=True, name="rdflow").start()
     server.run()

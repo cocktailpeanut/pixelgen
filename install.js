@@ -29,7 +29,16 @@ module.exports = {
     },
     {
       method: "shell.run",
-      params: { ...runtime, message: ["uv pip install -r requirements.txt -r engine/requirements.txt", "python prepare.py"] }
+      params: { ...runtime, message: "uv pip install -r requirements.txt -r engine/requirements.txt" }
+    },
+    {
+      method: "shell.run",
+      params: {
+        ...runtime,
+        message: "python prepare.py",
+        // A late download progress update can obscure the shell prompt.
+        on: [{ event: "/^Pixelgen model files are ready\\.$/m", kill: true }]
+      }
     }
   ]
 }
