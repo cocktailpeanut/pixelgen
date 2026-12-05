@@ -11,7 +11,7 @@ Place a prompt on the board, draw one native 64 × 64 sprite, and drag it into y
 ## 1-Click Launch (Recommended)
 
 1. [Install using Pinokio](https://pinokio.co/apps/github-com-cocktailpeanut-pixelgen). Setup creates a Python environment and downloads the inference engine and about 6.8 GB of model files. Allow extra disk space for PyTorch, especially on NVIDIA systems.
-2. Click **Start**, then **Open Web UI**. RD Flow 64 loads in the background when Pixelgen starts. You can open the canvas and queue prompts while it loads. The model and recent captions stay in memory while the server runs. Generation works offline after installation.
+2. Click **Start**. The terminal shows loading progress, and Pinokio opens the canvas once RD Flow 64 is ready. The model and recent captions stay in memory while the server runs. Generation works offline after installation.
 3. Use **Update** to refresh the launcher, engine and dependencies. **Reset runtime** removes the installed environment, engine and model cache. Click **Install** again to restore them. The board is kept separately in `app/data/canvas.sqlite3`. To back it up, stop the app and copy the entire `app/data` folder.
 
 The launcher targets Apple Silicon Macs on macOS 14 or later, Windows and Linux. RD Flow selects CUDA or Apple’s GPU where available and otherwise uses the CPU. The launcher installs CPU PyTorch on Windows and Linux machines without NVIDIA hardware.
@@ -68,7 +68,7 @@ On Windows, run these commands from `app` in PowerShell.
 .\env\Scripts\python.exe server.py
 ```
 
-Open the `http://127.0.0.1:…` address printed in the terminal. Press **Ctrl+C** to stop the server. On later launches, just run the `server.py` command from `app`.
+Once RD Flow 64 is ready, open the `http://127.0.0.1:…` address printed in the terminal. Press **Ctrl+C** to stop the server. On later launches, just run the `server.py` command from `app`.
 
 ## Use the canvas
 

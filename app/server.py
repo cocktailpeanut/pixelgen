@@ -9,6 +9,7 @@ import secrets
 import sqlite3
 import sys
 import threading
+import time
 import traceback
 from collections import Counter
 from contextlib import contextmanager
@@ -72,37 +73,39 @@ def initialize():
 
 
 def load_pipeline():
-    print("Loading RD Flow 64…", flush=True)
-    from rdflow import Pipeline
+    started = time.monotonic()
+    done = threading.Event()
 
-    pipe = Pipeline.load(cache_dir=str(ROOT / "models"))
-    print(f"RD Flow 64 ready: {pipe.placement}", flush=True)
+    def report_progress():
+        while not done.wait(5):
+            print(f"Still loading RD Flow 64 ({time.monotonic() - started:.0f}s elapsed)…", flush=True)
+
+    print("Loading the RD Flow 64 runtime…", flush=True)
+    progress = threading.Thread(target=report_progress, daemon=True, name="rdflow-load-progress")
+    progress.start()
+    try:
+        from rdflow import Pipeline
+
+        print("Loading the prompt reader and drawing model weights…", flush=True)
+        pipe = Pipeline.load(cache_dir=str(ROOT / "models"))
+    finally:
+        done.set()
+        progress.join()
+    print(f"RD Flow 64 ready: {pipe.placement} ({time.monotonic() - started:.1f}s)", flush=True)
     return pipe
 
 
-def generate():
-    try:
-        pipe = load_pipeline()
-    except Exception:
-        traceback.print_exc()
-        pipe = None
-
+def generate(pipe):
     while True:
         wake_worker.clear()
         with database() as db:
             job = db.execute("SELECT * FROM sprites WHERE status='queued' ORDER BY rowid LIMIT 1").fetchone()
-            if job:
-                db.execute("UPDATE sprites SET status=? WHERE id=?", ("loading" if pipe is None else "drawing", job["id"]))
+            if job and not db.execute("UPDATE sprites SET status='drawing' WHERE id=?", (job["id"],)).rowcount:
+                continue
         if not job:
             wake_worker.wait()
             continue
         try:
-            if pipe is None:
-                pipe = load_pipeline()
-            with database() as db:
-                result = db.execute("UPDATE sprites SET status='drawing' WHERE id=?", (job["id"],))
-                if not result.rowcount:
-                    continue
             palette = json.loads(job["palette"]) if job["palette"] else None
             image = pipe(job["prompt"], n=1, seed=job["seed"], transparent=True, palette=palette)[0]
             encoded = io.BytesIO()
@@ -371,7 +374,8 @@ def sprite_image(sprite_id):
 
 if __name__ == "__main__":
     initialize()
+    pipeline = load_pipeline()
     server = create_server(app, host="127.0.0.1", port=int(os.environ.get("PORT", "0")))
+    threading.Thread(target=generate, args=(pipeline,), daemon=True, name="rdflow").start()
     print(f"http://127.0.0.1:{server.effective_port}", flush=True)
-    threading.Thread(target=generate, daemon=True, name="rdflow").start()
     server.run()
