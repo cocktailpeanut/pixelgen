@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>Pixelgen · Canvas</title>
+    <link rel="icon" href="/static/mark.png" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/canvas.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="/static/mark.png" alt="" width="30" height="30" />Pixelgen
+      </div>
+      <span class="divider"></span>
+      <select id="canvas-switch" class="board-name" aria-label="Switch canvas" disabled>
+        <optgroup id="canvas-options" label="Canvases"><option>Canvas</option></optgroup>
+        <optgroup label="Manage canvases">
+          <option value="new">New canvas…</option>
+          <option value="rename">Rename current canvas…</option>
+        </optgroup>
+      </select>
+      <button
+        id="theme"
+        class="icon-button"
+        aria-label="Switch to dark mode"
+        title="Switch to dark mode"
+      ></button>
+    </header>
+    <main
+      id="canvas"
+      tabindex="0"
+      aria-label="Sprite canvas. Press N to create a sprite."
+    >
+      <div id="world"></div>
+      <div id="empty" hidden>
+        <div class="specimen">
+          <img src="/static/moth.png" alt="" draggable="false" /><i></i><i></i
+          ><i></i><i></i>
+        </div>
+        <h1>Place your first sprite</h1>
+        <p>Click anywhere on the canvas to write a prompt.</p>
+        <button id="first" class="primary">New sprite <kbd>N</kbd></button>
+      </div>
+      <form id="composer" class="panel" hidden>
+        <div class="panel-title">
+          <label for="prompt">New sprite</label
+          ><button
+            type="button"
+            id="close"
+            class="icon-button"
+            aria-label="Close prompt"
+            title="Close prompt"
+          ></button>
+        </div>
+        <textarea
+          id="prompt"
+          maxlength="2400"
+          rows="3"
+          placeholder="A blue moth with gold-tipped wings…"
+          required
+        ></textarea>
+        <div class="compose-foot">
+          <span class="micro">64 × 64 PNG</span
+          ><button class="primary" id="draw">
+            Generate <span aria-hidden="true">↵</span>
+          </button>
+        </div>
+      </form>
+      <aside class="panel" id="details" aria-label="Selected sprite" hidden>
+        <div class="panel-title">
+          <span id="detail-title">Sprite</span
+          ><button
+            class="icon-button"
+            id="dismiss"
+            aria-label="Deselect sprite"
+            title="Deselect"
+          ></button>
+        </div>
+        <p id="caption"></p>
+        <p id="issue" hidden></p>
+        <div class="actions">
+          <button id="variation" class="action">Make variation</button
+          ><button id="palette" class="action" aria-haspopup="dialog">
+            Palette…</button
+          ><button id="retry" class="action" hidden>Retry</button
+          ><a
+            id="download"
+            class="icon-button"
+            aria-label="Download PNG"
+            title="Download PNG"
+          ></a
+          ><button
+            id="remove"
+            class="icon-button"
+            aria-label="Delete sprite"
+            title="Delete sprite"
+          ></button>
+        </div>
+        <button id="move-canvas" class="move-action" aria-haspopup="dialog">Move to canvas…</button>
+      </aside>
+    </main>
+    <footer>
+      <div class="cluster tools" aria-label="Canvas tools">
+        <button
+          id="select"
+          class="icon-button"
+          aria-label="Select and create"
+          title="Select and create (V)"
+          aria-pressed="true"
+        ></button>
+        <button
+          id="pan"
+          class="icon-button"
+          aria-label="Pan canvas"
+          title="Pan (H)"
+          aria-pressed="false"
+        ></button>
+      </div>
+      <span id="count" class="micro"></span>
+      <span id="notice" role="status"></span>
+      <div class="cluster zoom" aria-label="Zoom controls">
+        <button
+          id="out"
+          class="icon-button"
+          aria-label="Zoom out"
+          title="Zoom out"
+        ></button
+        ><button id="scale" title="Reset zoom">100%</button
+        ><button
+          id="in"
+          class="icon-button"
+          aria-label="Zoom in"
+          title="Zoom in"
+        ></button
+        ><span class="divider"></span
+        ><button
+          id="fit"
+          class="icon-button"
+          aria-label="Fit canvas"
+          title="Fit canvas (F)"
+        ></button>
+      </div>
+    </footer>
+    <dialog id="collection-dialog" aria-labelledby="collection-title">
+      <form id="collection-form">
+        <h2 id="collection-title"></h2>
+        <div id="destination-field" hidden>
+          <label for="canvas-destination">Destination</label>
+          <select id="canvas-destination"></select>
+        </div>
+        <div id="name-field">
+          <label for="collection-name">Canvas name</label>
+          <input id="collection-name" type="text" maxlength="80" autocomplete="off" required>
+        </div>
+        <p id="collection-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" id="collection-cancel" class="action">Cancel</button>
+          <button id="collection-submit" class="primary" type="submit"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="palette-dialog" aria-labelledby="palette-title">
+      <h2 id="palette-title">Sprite palette</h2>
+      <div class="palette-layout">
+        <figure>
+          <canvas id="palette-preview" width="64" height="64" aria-label="Preview of the recolored sprite"></canvas>
+          <figcaption>Recolor preview</figcaption>
+        </figure>
+        <fieldset id="palette-tools" disabled>
+          <label for="palette-preset">Start from</label>
+          <select id="palette-preset" autofocus>
+            <option value="sprite">Sprite colors</option>
+            <option value="previous" hidden>Previous palette</option>
+            <option value="one">One color</option>
+            <option value="charcoal">Charcoal</option>
+            <option value="sepia">Sepia</option>
+            <option value="custom" disabled>Custom palette</option>
+          </select>
+          <div class="palette-heading"><strong>Colors</strong><span id="palette-count"></span></div>
+          <div id="swatches" role="group" aria-label="Editable colors">
+            <button type="button" id="palette-add" class="action" aria-label="Add color" title="Add color">+</button>
+          </div>
+          <div class="palette-tools-row">
+            <button id="palette-shades" class="action">Make 5 shades</button>
+            <button id="palette-remove" class="action">Remove color</button>
+          </div>
+          <details id="palette-import">
+            <summary>Paste hex codes</summary>
+            <textarea id="palette-hex" rows="2" aria-label="Hex colors separated by spaces or commas" placeholder="#19263e, #849bb7, #efe5cd" spellcheck="false"></textarea>
+            <button id="palette-apply" class="action">Use colors</button>
+          </details>
+        </fieldset>
+      </div>
+      <details id="palette-generation">
+        <summary>Model variation</summary>
+        <label for="palette-prompt">Generate a new drawing with this prompt and palette.</label>
+        <textarea id="palette-prompt" rows="2" maxlength="2400"></textarea>
+        <button id="palette-go" class="action">Generate variation</button>
+      </details>
+      <p id="palette-error" role="alert" hidden></p>
+      <div class="actions palette-footer">
+        <button id="palette-cancel" class="action">Cancel</button>
+        <button id="palette-save" class="primary">Save recolor</button>
+      </div>
+    </dialog>
+    <dialog id="delete-dialog">
+      <form method="dialog">
+        <h2>Delete this sprite?</h2>
+        <p>This removes it from your canvas.</p>
+        <div class="actions">
+          <button value="cancel" class="action" autofocus>Cancel</button
+          ><button value="delete" class="primary">Delete sprite</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
