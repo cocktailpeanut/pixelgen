@@ -10,7 +10,7 @@ Place a prompt on the board, draw one native 64 × 64 sprite, and drag it into y
 
 ## 1-Click Launch (Recommended)
 
-1. Open this folder in Pinokio and click **Install**. Setup creates a Python environment and downloads the inference engine and about 6.8 GB of model files. Allow extra disk space for PyTorch, especially on NVIDIA systems.
+1. [Install using Pinokio](https://pinokio.co/apps/github-com-cocktailpeanut-pixelgen). Setup creates a Python environment and downloads the inference engine and about 6.8 GB of model files. Allow extra disk space for PyTorch, especially on NVIDIA systems.
 2. Click **Start**, then **Open Web UI**. The first drawing loads the model. Recent captions and the model stay in memory while the server runs. Generation works offline after installation.
 3. Use **Update** to refresh the launcher, engine and dependencies. **Reset runtime** removes the installed environment, engine and model cache. Click **Install** again to restore them. The board is kept separately in `app/data/canvas.sqlite3`. To back it up, stop the app and copy the entire `app/data` folder.
 
